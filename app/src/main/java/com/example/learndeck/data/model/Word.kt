@@ -1,29 +1,36 @@
 package com.example.learndeck.data.model
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "language_words")
+@Entity(
+    tableName = "word",
+    foreignKeys = [ForeignKey(
+        entity = Deck::class,
+        parentColumns = ["id"],
+        childColumns = ["deckId"],
+        onDelete = ForeignKey.CASCADE // Deleting a deck deletes all its words
+    )]
+)
 data class Word(
     // 1. Primary Key: The unique identifier for the word
     @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
+    override val id: Long = 0,
 
-    // 2. Core Word Data
-    val languageCode: String, // e.g., "fr" for French, "es" for Spanish
-    val wordInLanguage: String, // The word the user is learning (e.g., "pomme")
-    val description: String?, // Optional description/context (e.g., "a common fruit")
+    override val wordInLanguage: String, // The word the user is learning (e.g., "pomme")
+    override val description: String, // Optional description/context (e.g., "a common fruit")
+    override val deckId: Long,
 
-    // 3. Translations (We'll handle the array structure next)
-    val translationsJson: String, // Stored as a JSON string to handle the array
 
-    // 4. Anki/Priority System Fields
-    val isUserAdded: Boolean = false, // True if added by user, False for standard deck
-    val addedTimestamp: Long = System.currentTimeMillis(), // For sorting new words
+    override val correctResponseJson: String, // Stored as a JSON string to handle the array
 
-    // Core Spaced Repetition Fields
-    val correctAttempts: Int = 0, // Number of times the user got it right in a row
-    val nextReviewTimestamp: Long = System.currentTimeMillis(), // When to show it next
-    val priorityScore: Int = 1, // Simple score: higher means more urgent review
-    val isForgotten: Boolean = false // Flag for words the user chose to 'forget' (soft delete)
-)
+
+    override val isUserAdded: Boolean = false, // True if added by user, False for standard deck
+    override val addedTimestamp: Long = System.currentTimeMillis(), // For sorting new words
+
+    override val correctAttempts: Int = 0, // Number of times the user got it right in a row
+    override val nextReviewTimestamp: Long = System.currentTimeMillis(), // When to show it next
+    override val priorityScore: Int = 1, // Simple score: higher means more urgent review
+    override val isForgotten: Boolean = false // Flag for words the user chose to 'forget' (soft delete)
+) : IWord
